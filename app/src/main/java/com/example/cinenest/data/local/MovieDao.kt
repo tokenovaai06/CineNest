@@ -27,6 +27,9 @@ interface MovieDao {
     @Query("UPDATE movies SET isWatched = NOT isWatched WHERE id = :movieId")
     suspend fun toggleWatched(movieId: Int)
 
+    @Query("DELETE FROM movies WHERE id = :movieId")
+    suspend fun deleteById(movieId: Int)
+
     @Query("SELECT MIN(id) FROM movies")
     suspend fun minId(): Int?
 
