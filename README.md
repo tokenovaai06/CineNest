@@ -12,11 +12,13 @@ CineNest is an Android app that helps two people choose a movie for the evening.
 ## Main Features
 
 - Popular movies from the TMDB API with posters, year, genre and rating
-- Loading indicator, error message with retry and pull to refresh
+- Loading, success, error and empty states with a Retry button and pull to refresh
+- Pagination: the next page of movies loads when you scroll to the end
+- Sort the list by popularity, rating, year or title; the choice is saved with DataStore
 - Movie details screen with poster and full description
 - Favorites and watched marks saved on the phone with Room
 - My list tab with favorite movies
-- Add your own movie with input validation
+- Add your own movie with input validation, and delete it from the details screen
 - Movie Match: a pass-the-phone swiping game for two players with a list of matches
 - Bottom navigation: Home, Match, My list
 
@@ -25,7 +27,8 @@ CineNest is an Android app that helps two people choose a movie for the evening.
 The project follows MVVM with a repository:
 
 - `data/remote` - Retrofit service and TMDB response models
-- `data/local` - Room database, entity and DAO
+- `data/local` - Room database, entity and DAO (create, read, update, delete)
+- `data/UserPreferencesRepository` - DataStore for the saved sort order
 - `data/MovieRepository` - loads movies from TMDB into Room; the screens read only from Room
 - `data/AppContainer` - creates Retrofit, Room and the repository once (manual dependency injection)
 - `viewmodel` - `MovieViewModel` for movies, loading and errors; `MatchViewModel` for the game logic
@@ -49,6 +52,7 @@ The project follows MVVM with a repository:
 - Navigation Compose
 - Retrofit and kotlinx.serialization
 - Room
+- DataStore Preferences
 - Coil
 
 This product uses the TMDB API but is not endorsed or certified by TMDB.
