@@ -51,6 +51,11 @@ class MovieRepository(
         movieDao.toggleWatched(movieId)
     }
 
+    // Delete: removes a movie from the database. The list updates by itself through the Flow.
+    suspend fun deleteMovie(movieId: Int) {
+        movieDao.deleteById(movieId)
+    }
+
     suspend fun addCustomMovie(title: String, description: String, rating: Double, year: Int, genre: String) {
         val newId = minOf(movieDao.minId() ?: 0, 0) - 1
         movieDao.insert(

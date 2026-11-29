@@ -4,12 +4,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Button
@@ -17,6 +20,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -29,10 +33,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
+import com.example.cinenest.data.SortOrder
 import com.example.cinenest.model.Movie
 import com.example.cinenest.ui.components.CineNestTopBar
 import com.example.cinenest.ui.components.MovieCard
@@ -45,6 +52,8 @@ fun MovieListScreen(
     errorMessage: String?,
     isLoadingMore: Boolean,
     loadMoreFailed: Boolean,
+    sortOrder: SortOrder,
+    onSortOrderChange: (SortOrder) -> Unit,
     onRefresh: () -> Unit,
     onLoadMore: () -> Unit,
     onMovieClick: (Int) -> Unit,
@@ -53,6 +62,7 @@ fun MovieListScreen(
     modifier: Modifier = Modifier
 ) {
     val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
 
     // True when one of the last 5 items is on the screen
     val isNearEnd by remember {
@@ -85,12 +95,25 @@ fun MovieListScreen(
             }
         }
     ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .padding(innerPadding)
+                .fillMaxSize()
+        ) {
+        SortChips(
+            selected = sortOrder,
+            onSelect = { order ->
+                onSortOrderChange(order)
+                // Show the top of the newly sorted list
+                scope.launch { listState.scrollToItem(0) }
+            }
+        )
         PullToRefreshBox(
             isRefreshing = isLoading && movies.isNotEmpty(),
             onRefresh = onRefresh,
             modifier = Modifier
-                .padding(innerPadding)
-                .fillMaxSize()
+                .weight(1f)
+                .fillMaxWidth()
         ) {
             when {
                 movies.isEmpty() && isLoading -> {
@@ -102,6 +125,15 @@ fun MovieListScreen(
                     ErrorMessage(
                         message = errorMessage,
                         onRetry = onRefresh,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+                movies.isEmpty() -> {
+                    // Empty state: the request worked but there is nothing to show
+                    ErrorMessage(
+                        message = "No movies yet. Tap Refresh to load popular movies.",
+                        onRetry = onRefresh,
+                        buttonText = "Refresh",
                         modifier = Modifier.fillMaxSize()
                     )
                 }
@@ -119,13 +151,24 @@ fun MovieListScreen(
                                         containerColor = MaterialTheme.colorScheme.errorContainer
                                     )
                                 ) {
-                                    Text(
-                                        text = errorMessage,
-                                        color = MaterialTheme.colorScheme.onErrorContainer,
+                                    Row(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .padding(12.dp)
-                                    )
+                                            .padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = errorMessage,
+                                            color = MaterialTheme.colorScheme.onErrorContainer,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                        TextButton(onClick = onRefresh) {
+                                            Text(
+                                                text = "Retry",
+                                                color = MaterialTheme.colorScheme.onErrorContainer
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -148,13 +191,15 @@ fun MovieListScreen(
             }
         }
     }
+    }
 }
 
 @Composable
 private fun ErrorMessage(
     message: String,
     onRetry: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    buttonText: String = "Retry"
 ) {
     Column(
         modifier = modifier.padding(32.dp),
@@ -167,7 +212,7 @@ private fun ErrorMessage(
             textAlign = TextAlign.Center
         )
         Button(onClick = onRetry, modifier = Modifier.padding(top = 16.dp)) {
-            Text(text = "Retry")
+            Text(text = buttonText)
         }
     }
 }
@@ -189,6 +234,28 @@ private fun LoadMoreFooter(
             loadMoreFailed -> TextButton(onClick = onRetry) {
                 Text(text = "Could not load more movies. Tap to retry")
             }
+        }
+    }
+}
+
+@Composable
+private fun SortChips(
+    selected: SortOrder,
+    onSelect: (SortOrder) -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        SortOrder.entries.forEach { order ->
+            FilterChip(
+                selected = order == selected,
+                onClick = { onSelect(order) },
+                label = { Text(text = order.label) }
+            )
         }
     }
 }
