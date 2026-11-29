@@ -8,6 +8,8 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.cinenest.CineNestApplication
 import com.example.cinenest.data.MovieRepository
+import com.example.cinenest.data.SortOrder
+import com.example.cinenest.data.UserPreferencesRepository
 import com.example.cinenest.model.Movie
 import java.io.IOException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,7 +27,8 @@ data class MovieUiState(
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
     val isLoadingMore: Boolean = false,
-    val loadMoreFailed: Boolean = false
+    val loadMoreFailed: Boolean = false,
+    val sortOrder: SortOrder = SortOrder.POPULAR
 )
 
 // Everything about loading, kept in one place so it is updated together
@@ -37,17 +40,22 @@ private data class LoadState(
     val canLoadMore: Boolean = true
 )
 
-class MovieViewModel(private val repository: MovieRepository) : ViewModel() {
+class MovieViewModel(
+    private val repository: MovieRepository,
+    private val userPreferences: UserPreferencesRepository
+) : ViewModel() {
 
     private val loadState = MutableStateFlow(LoadState())
     private var nextPage = 2
 
     val uiState: StateFlow<MovieUiState> = combine(
         repository.movies,
-        loadState
-    ) { movies, state ->
+        loadState,
+        userPreferences.sortOrder
+    ) { movies, state, sortOrder ->
         MovieUiState(
-            movies = movies,
+            movies = movies.sortedFor(sortOrder),
+            sortOrder = sortOrder,
             isLoading = state.isLoading,
             errorMessage = state.errorMessage,
             isLoadingMore = state.isLoadingMore,
@@ -118,6 +126,15 @@ class MovieViewModel(private val repository: MovieRepository) : ViewModel() {
         viewModelScope.launch { repository.toggleWatched(movieId) }
     }
 
+    // Saves the choice with DataStore; uiState updates when the saved value changes
+    fun setSortOrder(sortOrder: SortOrder) {
+        viewModelScope.launch { userPreferences.setSortOrder(sortOrder) }
+    }
+
+    fun deleteMovie(movieId: Int) {
+        viewModelScope.launch { repository.deleteMovie(movieId) }
+    }
+
     fun addMovie(title: String, description: String, rating: Double, year: Int, genre: String) {
         viewModelScope.launch {
             repository.addCustomMovie(title, description, rating, year, genre)
@@ -128,8 +145,18 @@ class MovieViewModel(private val repository: MovieRepository) : ViewModel() {
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val application = this[APPLICATION_KEY] as CineNestApplication
-                MovieViewModel(application.container.movieRepository)
+                MovieViewModel(
+                    repository = application.container.movieRepository,
+                    userPreferences = application.container.userPreferencesRepository
+                )
             }
         }
     }
+}
+
+private fun List<Movie>.sortedFor(sortOrder: SortOrder): List<Movie> = when (sortOrder) {
+    SortOrder.POPULAR -> this
+    SortOrder.RATING -> sortedByDescending { it.rating }
+    SortOrder.YEAR -> sortedByDescending { it.year }
+    SortOrder.TITLE -> sortedBy { it.title.lowercase() }
 }
