@@ -79,6 +79,8 @@ fun CineNestNavHost(
                     errorMessage = uiState.errorMessage,
                     isLoadingMore = uiState.isLoadingMore,
                     loadMoreFailed = uiState.loadMoreFailed,
+                    sortOrder = uiState.sortOrder,
+                    onSortOrderChange = { movieViewModel.setSortOrder(it) },
                     onRefresh = { movieViewModel.refresh() },
                     onLoadMore = { movieViewModel.loadMore() },
                     onMovieClick = { movieId ->

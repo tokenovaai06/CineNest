@@ -4,12 +4,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Button
@@ -17,6 +20,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -33,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.cinenest.data.SortOrder
 import com.example.cinenest.model.Movie
 import com.example.cinenest.ui.components.CineNestTopBar
 import com.example.cinenest.ui.components.MovieCard
@@ -45,6 +50,8 @@ fun MovieListScreen(
     errorMessage: String?,
     isLoadingMore: Boolean,
     loadMoreFailed: Boolean,
+    sortOrder: SortOrder,
+    onSortOrderChange: (SortOrder) -> Unit,
     onRefresh: () -> Unit,
     onLoadMore: () -> Unit,
     onMovieClick: (Int) -> Unit,
@@ -85,12 +92,21 @@ fun MovieListScreen(
             }
         }
     ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .padding(innerPadding)
+                .fillMaxSize()
+        ) {
+        SortChips(
+            selected = sortOrder,
+            onSelect = onSortOrderChange
+        )
         PullToRefreshBox(
             isRefreshing = isLoading && movies.isNotEmpty(),
             onRefresh = onRefresh,
             modifier = Modifier
-                .padding(innerPadding)
-                .fillMaxSize()
+                .weight(1f)
+                .fillMaxWidth()
         ) {
             when {
                 movies.isEmpty() && isLoading -> {
@@ -148,6 +164,7 @@ fun MovieListScreen(
             }
         }
     }
+    }
 }
 
 @Composable
@@ -189,6 +206,28 @@ private fun LoadMoreFooter(
             loadMoreFailed -> TextButton(onClick = onRetry) {
                 Text(text = "Could not load more movies. Tap to retry")
             }
+        }
+    }
+}
+
+@Composable
+private fun SortChips(
+    selected: SortOrder,
+    onSelect: (SortOrder) -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        SortOrder.entries.forEach { order ->
+            FilterChip(
+                selected = order == selected,
+                onClick = { onSelect(order) },
+                label = { Text(text = order.label) }
+            )
         }
     }
 }
