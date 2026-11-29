@@ -52,4 +52,8 @@ class AppContainer(context: Context) {
         api = tmdbApi,
         movieDao = database.movieDao()
     )
+
+    val userPreferencesRepository = UserPreferencesRepository(
+        dataStore = context.userPreferencesDataStore
+    )
 }
