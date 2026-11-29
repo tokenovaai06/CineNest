@@ -99,7 +99,16 @@ fun CineNestNavHost(
                     movie = movie,
                     onFavoriteClick = { movieViewModel.toggleFavorite(movieId) },
                     onWatchedClick = { movieViewModel.toggleWatched(movieId) },
-                    onNavigateBack = { navController.popBackStack() }
+                    onNavigateBack = { navController.popBackStack() },
+                    // Custom movies have negative ids, only they can be deleted
+                    onDeleteClick = if (movieId < 0) {
+                        {
+                            movieViewModel.deleteMovie(movieId)
+                            navController.popBackStack()
+                        }
+                    } else {
+                        null
+                    }
                 )
             }
 
