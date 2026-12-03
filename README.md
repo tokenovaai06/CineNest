@@ -2,12 +2,29 @@
 
 CineNest is an Android app that helps two people choose a movie for the evening. It loads popular movies from TMDB, keeps a personal list of favorite and watched movies on the phone, and has Movie Match: both players swipe through the same deck of movies, and the app shows the ones you both liked.
 
+## Screenshots
+
+| Home | Movie details | Add movie |
+|---|---|---|
+| <img src="docs/screenshots/home.png" width="240" alt="Home"> | <img src="docs/screenshots/details.png" width="240" alt="Movie details"> | <img src="docs/screenshots/add.png" width="240" alt="Add movie"> |
+
+| My list | Movie Match | Match results |
+|---|---|---|
+| <img src="docs/screenshots/mylist.png" width="240" alt="My list"> | <img src="docs/screenshots/swipe.png" width="240" alt="Movie Match"> | <img src="docs/screenshots/results.png" width="240" alt="Match results"> |
+
 ## Group Members
 
 | Name              | Student ID  |
 |-------------------|-------------|
 | Tolkynov Dastan   | 240107050   |
 | Tokenova Aidana   | 230107125   |
+
+## Team Contributions
+
+| Member | Contribution |
+|---|---|
+| Tolkynov Dastan | TMDB API with Retrofit, Room database, DataStore, background sync with WorkManager, `MovieViewModel`, `MatchViewModel` and `SyncViewModel`, movie list and details screens, movie card, navigation and bottom tabs wiring, unit tests |
+| Tokenova Aidana | Movie model, cinema theme, reusable components (top bar, rating badge, favorite button, poster, bottom bar, swipeable card), add movie screen with validation, Movie Match screens and animations, My list screen |
 
 ## Main Features
 
@@ -21,6 +38,7 @@ CineNest is an Android app that helps two people choose a movie for the evening.
 - Add your own movie with input validation, and delete it from the details screen
 - Movie Match: a pass-the-phone swiping game for two players with a list of matches
 - Bottom navigation: Home, Match, My list
+- Background sync with WorkManager: new popular movies are downloaded every 12 hours when there is internet, with a Sync now button, last sync time and an on/off switch
 
 ## Architecture
 
@@ -28,10 +46,11 @@ The project follows MVVM with a repository:
 
 - `data/remote` - Retrofit service and TMDB response models
 - `data/local` - Room database, entity and DAO (create, read, update, delete)
-- `data/UserPreferencesRepository` - DataStore for the saved sort order
+- `data/UserPreferencesRepository` - DataStore for the sort order, the auto sync switch and the last sync time
+- `data/sync` - WorkManager worker (`CoroutineWorker`) and scheduler
 - `data/MovieRepository` - loads movies from TMDB into Room; the screens read only from Room
 - `data/AppContainer` - creates Retrofit, Room and the repository once (manual dependency injection)
-- `viewmodel` - `MovieViewModel` for movies, loading and errors; `MatchViewModel` for the game logic
+- `viewmodel` - `MovieViewModel` for movies, loading and errors; `MatchViewModel` for the game logic; `SyncViewModel` for the background sync
 - `ui/screens`, `ui/components` - stateless Compose screens and reusable components
 - `ui/navigation` - routes, `NavHost` and bottom tabs
 
@@ -44,6 +63,7 @@ The project follows MVVM with a repository:
 ## Tests
 
 `MatchViewModelTest` checks the Movie Match logic: building the deck, player turns, handoff, matches and reset.
+`SyncRetryTest` checks when a failed background sync is tried again.
 
 ## Tech Stack
 
@@ -53,6 +73,7 @@ The project follows MVVM with a repository:
 - Retrofit and kotlinx.serialization
 - Room
 - DataStore Preferences
+- WorkManager
 - Coil
 
 This product uses the TMDB API but is not endorsed or certified by TMDB.
