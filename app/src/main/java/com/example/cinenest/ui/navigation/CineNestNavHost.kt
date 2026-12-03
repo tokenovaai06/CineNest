@@ -9,7 +9,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -107,12 +109,12 @@ fun CineNestNavHost(
                     movie = movie,
                     onFavoriteClick = { movieViewModel.toggleFavorite(movieId) },
                     onWatchedClick = { movieViewModel.toggleWatched(movieId) },
-                    onNavigateBack = { navController.popBackStack() },
+                    onNavigateBack = { navController.goBack(from = entry) },
                     // Custom movies have negative ids, only they can be deleted
                     onDeleteClick = if (movieId < 0) {
                         {
                             movieViewModel.deleteMovie(movieId)
-                            navController.popBackStack()
+                            navController.goBack(from = entry)
                         }
                     } else {
                         null
@@ -120,13 +122,16 @@ fun CineNestNavHost(
                 )
             }
 
-            composable(route = Routes.ADD_MOVIE) {
+            composable(route = Routes.ADD_MOVIE) { entry ->
                 AddMovieScreen(
                     onSaveMovie = { title, description, rating, year, genre ->
-                        movieViewModel.addMovie(title, description, rating, year, genre)
-                        navController.popBackStack()
+                        // A second tap on Save must not add the movie twice
+                        if (entry.isOnScreen()) {
+                            movieViewModel.addMovie(title, description, rating, year, genre)
+                            navController.popBackStack()
+                        }
                     },
-                    onNavigateBack = { navController.popBackStack() }
+                    onNavigateBack = { navController.goBack(from = entry) }
                 )
             }
 
@@ -179,4 +184,13 @@ fun CineNestNavHost(
             }
         }
     }
+}
+
+// False while the screen is already closing
+private fun NavBackStackEntry.isOnScreen(): Boolean =
+    lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+
+// A fast double tap on Back used to close two screens and leave the app empty
+private fun NavHostController.goBack(from: NavBackStackEntry) {
+    if (from.isOnScreen()) popBackStack()
 }
