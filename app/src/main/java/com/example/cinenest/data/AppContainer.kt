@@ -5,6 +5,7 @@ import androidx.room.Room
 import com.example.cinenest.BuildConfig
 import com.example.cinenest.data.local.CineNestDatabase
 import com.example.cinenest.data.remote.TmdbApi
+import com.example.cinenest.data.sync.SyncScheduler
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -56,4 +57,6 @@ class AppContainer(context: Context) {
     val userPreferencesRepository = UserPreferencesRepository(
         dataStore = context.userPreferencesDataStore
     )
+
+    val syncScheduler = SyncScheduler(context)
 }
