@@ -43,6 +43,8 @@ import com.example.cinenest.data.SortOrder
 import com.example.cinenest.model.Movie
 import com.example.cinenest.ui.components.CineNestTopBar
 import com.example.cinenest.ui.components.MovieCard
+import com.example.cinenest.ui.components.SyncPanel
+import com.example.cinenest.viewmodel.SyncUiState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -59,6 +61,9 @@ fun MovieListScreen(
     onMovieClick: (Int) -> Unit,
     onFavoriteClick: (Int) -> Unit,
     onAddMovieClick: () -> Unit,
+    syncState: SyncUiState,
+    onSyncNow: () -> Unit,
+    onAutoSyncChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val listState = rememberLazyListState()
@@ -107,6 +112,12 @@ fun MovieListScreen(
                 // Show the top of the newly sorted list
                 scope.launch { listState.scrollToItem(0) }
             }
+        )
+        SyncPanel(
+            state = syncState,
+            onSyncNow = onSyncNow,
+            onAutoSyncChange = onAutoSyncChange,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
         )
         PullToRefreshBox(
             isRefreshing = isLoading && movies.isNotEmpty(),
