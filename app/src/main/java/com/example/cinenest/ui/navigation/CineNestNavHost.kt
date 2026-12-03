@@ -30,6 +30,7 @@ import com.example.cinenest.ui.screens.MovieListScreen
 import com.example.cinenest.viewmodel.MatchPhase
 import com.example.cinenest.viewmodel.MatchViewModel
 import com.example.cinenest.viewmodel.MovieViewModel
+import com.example.cinenest.viewmodel.SyncViewModel
 
 private val tabRoutes = setOf(Routes.MOVIE_LIST, Routes.MATCH, Routes.FAVORITES)
 
@@ -38,10 +39,12 @@ fun CineNestNavHost(
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
     movieViewModel: MovieViewModel = viewModel(factory = MovieViewModel.Factory),
-    matchViewModel: MatchViewModel = viewModel()
+    matchViewModel: MatchViewModel = viewModel(),
+    syncViewModel: SyncViewModel = viewModel(factory = SyncViewModel.Factory)
 ) {
     val uiState by movieViewModel.uiState.collectAsState()
     val matchState by matchViewModel.uiState.collectAsState()
+    val syncState by syncViewModel.uiState.collectAsState()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
 
@@ -87,7 +90,10 @@ fun CineNestNavHost(
                         navController.navigate(Routes.movieDetails(movieId))
                     },
                     onFavoriteClick = { movieId -> movieViewModel.toggleFavorite(movieId) },
-                    onAddMovieClick = { navController.navigate(Routes.ADD_MOVIE) }
+                    onAddMovieClick = { navController.navigate(Routes.ADD_MOVIE) },
+                    syncState = syncState,
+                    onSyncNow = { syncViewModel.syncNow() },
+                    onAutoSyncChange = { enabled -> syncViewModel.setAutoSync(enabled) }
                 )
             }
 
