@@ -10,9 +10,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -22,12 +27,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.cinenest.model.Movie
 import com.example.cinenest.ui.components.CineNestTopBar
 import com.example.cinenest.ui.components.MoviePoster
+import com.example.cinenest.ui.components.NoteDialog
 import com.example.cinenest.ui.components.RatingBadge
 
 @Composable
@@ -36,10 +43,14 @@ fun MovieDetailsScreen(
     onFavoriteClick: () -> Unit,
     onWatchedClick: () -> Unit,
     onNavigateBack: () -> Unit,
+    note: String?,
+    onSaveNote: (String) -> Unit,
+    onDeleteNote: () -> Unit,
     modifier: Modifier = Modifier,
     onDeleteClick: (() -> Unit)? = null
 ) {
     var showDeleteDialog by remember { mutableStateOf(false) }
+    var showNoteDialog by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
         modifier = modifier,
@@ -87,12 +98,29 @@ fun MovieDetailsScreen(
                             style = MaterialTheme.typography.bodyMedium
                         )
                         RatingBadge(rating = movie.rating)
+                        FilledTonalIconButton(onClick = { showNoteDialog = true }) {
+                            Icon(
+                                imageVector = Icons.Filled.Edit,
+                                contentDescription = "My note"
+                            )
+                        }
                     }
                 }
                 Text(
                     text = movie.description,
                     style = MaterialTheme.typography.bodyLarge
                 )
+                if (note != null) {
+                    Card(onClick = { showNoteDialog = true }, modifier = Modifier.fillMaxWidth()) {
+                        Column(
+                            modifier = Modifier.padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(text = "My note", style = MaterialTheme.typography.titleSmall)
+                            Text(text = note, style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                }
                 Button(
                     onClick = onFavoriteClick,
                     modifier = Modifier.fillMaxWidth()
@@ -119,6 +147,25 @@ fun MovieDetailsScreen(
                 }
             }
         }
+    }
+
+    if (showNoteDialog) {
+        NoteDialog(
+            initialText = note.orEmpty(),
+            onSave = { text ->
+                showNoteDialog = false
+                onSaveNote(text)
+            },
+            onDismiss = { showNoteDialog = false },
+            onDelete = if (note != null) {
+                {
+                    showNoteDialog = false
+                    onDeleteNote()
+                }
+            } else {
+                null
+            }
+        )
     }
 
     if (showDeleteDialog && onDeleteClick != null) {

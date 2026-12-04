@@ -1,6 +1,7 @@
 package com.example.cinenest.ui.components
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material.icons.filled.Favorite
@@ -27,7 +28,8 @@ enum class CineNestTab(
 ) {
     HOME(Routes.MOVIE_LIST, "Home", Icons.Filled.Home),
     MATCH(Routes.MATCH, "Match", Icons.Filled.ThumbUp),
-    MY_LIST(Routes.FAVORITES, "My list", Icons.Filled.Favorite)
+    MY_LIST(Routes.FAVORITES, "My list", Icons.Filled.Favorite),
+    NOTES(Routes.NOTES, "Notes", Icons.Filled.Edit)
 }
 
 @Composable

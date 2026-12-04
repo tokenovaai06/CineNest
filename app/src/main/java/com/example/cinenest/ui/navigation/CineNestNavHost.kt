@@ -21,7 +21,6 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.cinenest.ui.components.CineNestBottomBar
-import com.example.cinenest.ui.screens.AddMovieScreen
 import com.example.cinenest.ui.screens.FavoritesScreen
 import com.example.cinenest.ui.screens.MatchHandoffScreen
 import com.example.cinenest.ui.screens.MatchIntroScreen
@@ -29,9 +28,12 @@ import com.example.cinenest.ui.screens.MatchResultsScreen
 import com.example.cinenest.ui.screens.MatchSwipeScreen
 import com.example.cinenest.ui.screens.MovieDetailsScreen
 import com.example.cinenest.ui.screens.MovieListScreen
+import com.example.cinenest.ui.screens.MovieNote
+import com.example.cinenest.ui.screens.NotesScreen
 import com.example.cinenest.viewmodel.MatchPhase
 import com.example.cinenest.viewmodel.MatchViewModel
 import com.example.cinenest.viewmodel.MovieViewModel
+import com.example.cinenest.viewmodel.NotesViewModel
 import com.example.cinenest.viewmodel.SyncViewModel
 import androidx.compose.ui.platform.LocalContext
 import com.example.cinenest.data.exportFavorites
@@ -42,7 +44,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
 
-private val tabRoutes = setOf(Routes.MOVIE_LIST, Routes.MATCH, Routes.FAVORITES)
+private val tabRoutes = setOf(Routes.MOVIE_LIST, Routes.MATCH, Routes.FAVORITES, Routes.NOTES)
 
 @Composable
 fun CineNestNavHost(
@@ -50,13 +52,15 @@ fun CineNestNavHost(
     navController: NavHostController = rememberNavController(),
     movieViewModel: MovieViewModel = viewModel(factory = MovieViewModel.Factory),
     matchViewModel: MatchViewModel = viewModel(),
-    syncViewModel: SyncViewModel = viewModel(factory = SyncViewModel.Factory)
+    syncViewModel: SyncViewModel = viewModel(factory = SyncViewModel.Factory),
+    notesViewModel: NotesViewModel = viewModel(factory = NotesViewModel.Factory)
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val uiState by movieViewModel.uiState.collectAsState()
     val matchState by matchViewModel.uiState.collectAsState()
     val syncState by syncViewModel.uiState.collectAsState()
+    val notes by notesViewModel.notes.collectAsState()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
 
@@ -102,7 +106,6 @@ fun CineNestNavHost(
                         navController.navigate(Routes.movieDetails(movieId))
                     },
                     onFavoriteClick = { movieId -> movieViewModel.toggleFavorite(movieId) },
-                    onAddMovieClick = { navController.navigate(Routes.ADD_MOVIE) },
                     syncState = syncState,
                     onSyncNow = { syncViewModel.syncNow() },
                     onAutoSyncChange = { enabled -> syncViewModel.setAutoSync(enabled) }
@@ -120,28 +123,19 @@ fun CineNestNavHost(
                     onFavoriteClick = { movieViewModel.toggleFavorite(movieId) },
                     onWatchedClick = { movieViewModel.toggleWatched(movieId) },
                     onNavigateBack = { navController.goBack(from = entry) },
+                    note = notes.find { it.movieId == movieId }?.text,
+                    onSaveNote = { text -> notesViewModel.saveNote(movieId, text) },
+                    onDeleteNote = { notesViewModel.deleteNote(movieId) },
                     // Custom movies have negative ids, only they can be deleted
                     onDeleteClick = if (movieId < 0) {
                         {
+                            notesViewModel.deleteNote(movieId)
                             movieViewModel.deleteMovie(movieId)
                             navController.goBack(from = entry)
                         }
                     } else {
                         null
                     }
-                )
-            }
-
-            composable(route = Routes.ADD_MOVIE) { entry ->
-                AddMovieScreen(
-                    onSaveMovie = { title, description, rating, year, genre ->
-                        // A second tap on Save must not add the movie twice
-                        if (entry.isOnScreen()) {
-                            movieViewModel.addMovie(title, description, rating, year, genre)
-                            navController.popBackStack()
-                        }
-                    },
-                    onNavigateBack = { navController.goBack(from = entry) }
                 )
             }
 
@@ -181,6 +175,17 @@ fun CineNestNavHost(
                         modifier = matchModifier
                     )
                 }
+            }
+
+            composable(route = Routes.NOTES) {
+                NotesScreen(
+                    notes = notes.mapNotNull { note ->
+                        uiState.movies.find { it.id == note.movieId }?.let { MovieNote(it, note.text) }
+                    },
+                    onMovieClick = { movieId ->
+                        navController.navigate(Routes.movieDetails(movieId))
+                    }
+                )
             }
 
             composable(route = Routes.FAVORITES) {

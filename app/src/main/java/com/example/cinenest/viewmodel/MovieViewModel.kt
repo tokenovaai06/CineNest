@@ -135,12 +135,6 @@ class MovieViewModel(
         viewModelScope.launch { repository.deleteMovie(movieId) }
     }
 
-    fun addMovie(title: String, description: String, rating: Double, year: Int, genre: String) {
-        viewModelScope.launch {
-            repository.addCustomMovie(title, description, rating, year, genre)
-        }
-    }
-
     companion object {
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
