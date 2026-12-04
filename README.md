@@ -24,7 +24,7 @@ CineNest is an Android app that helps two people choose a movie for the evening.
 | Member | Contribution |
 |---|---|
 | Tolkynov Dastan | TMDB API with Retrofit, Room database, DataStore, background sync with WorkManager, `MovieViewModel`, `MatchViewModel` and `SyncViewModel`, movie list and details screens, movie card, navigation and bottom tabs wiring, unit tests |
-| Tokenova Aidana | Movie model, cinema theme, reusable components (top bar, rating badge, favorite button, poster, bottom bar, swipeable card), add movie screen with validation, Movie Match screens and animations, My list screen |
+| Tokenova Aidana | Movie model, cinema theme, reusable components (top bar, rating badge, favorite button, poster, bottom bar, swipeable card), add movie screen with validation, Movie Match screens and animations, My list screen, favorites export and unit tests |
 
 ## Main Features
 
@@ -39,6 +39,8 @@ CineNest is an Android app that helps two people choose a movie for the evening.
 - Movie Match: a pass-the-phone swiping game for two players with a list of matches
 - Bottom navigation: Home, Match, My list
 - Background sync with WorkManager: new popular movies are downloaded every 12 hours when there is internet, with a Sync now button, last sync time and an on/off switch
+- Export favorite movies to a text file (favorites.txt) in internal storage.
+- Success and error messages after exporting favorites.
 
 ## Architecture
 
@@ -64,6 +66,7 @@ The project follows MVVM with a repository:
 
 `MatchViewModelTest` checks the Movie Match logic: building the deck, player turns, handoff, matches and reset.
 `SyncRetryTest` checks when a failed background sync is tried again.
+`FavoritesExporterTest` checks movie text formatting and verifies that an empty favorites list returns empty text.
 
 ## Tech Stack
 
