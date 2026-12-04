@@ -43,6 +43,10 @@ class MovieRepository(
         return response.page < response.totalPages
     }
 
+    // Null means TMDB has no YouTube trailer for this movie
+    suspend fun getTrailerUrl(movieId: Int): String? =
+        pickTrailerUrl(api.getVideos(movieId).results)
+
     suspend fun toggleFavorite(movieId: Int) {
         movieDao.toggleFavorite(movieId)
     }

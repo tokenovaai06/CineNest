@@ -12,10 +12,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -47,6 +49,7 @@ fun MovieDetailsScreen(
     onSaveNote: (String) -> Unit,
     onDeleteNote: () -> Unit,
     modifier: Modifier = Modifier,
+    onTrailerClick: (() -> Unit)? = null,
     onDeleteClick: (() -> Unit)? = null
 ) {
     var showDeleteDialog by remember { mutableStateOf(false) }
@@ -104,6 +107,16 @@ fun MovieDetailsScreen(
                                 contentDescription = "My note"
                             )
                         }
+                    }
+                }
+                // Hidden when the movie has no trailer
+                if (onTrailerClick != null) {
+                    FilledTonalButton(
+                        onClick = onTrailerClick,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(imageVector = Icons.Filled.PlayArrow, contentDescription = null)
+                        Text(text = "Watch trailer")
                     }
                 }
                 Text(

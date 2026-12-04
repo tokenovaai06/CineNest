@@ -35,6 +35,12 @@ import com.example.cinenest.viewmodel.MatchViewModel
 import com.example.cinenest.viewmodel.MovieViewModel
 import com.example.cinenest.viewmodel.NotesViewModel
 import com.example.cinenest.viewmodel.SyncViewModel
+import com.example.cinenest.viewmodel.TrailerViewModel
+import androidx.compose.runtime.LaunchedEffect
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import androidx.core.net.toUri
 import androidx.compose.ui.platform.LocalContext
 import com.example.cinenest.data.exportFavorites
 import android.widget.Toast
@@ -53,7 +59,8 @@ fun CineNestNavHost(
     movieViewModel: MovieViewModel = viewModel(factory = MovieViewModel.Factory),
     matchViewModel: MatchViewModel = viewModel(),
     syncViewModel: SyncViewModel = viewModel(factory = SyncViewModel.Factory),
-    notesViewModel: NotesViewModel = viewModel(factory = NotesViewModel.Factory)
+    notesViewModel: NotesViewModel = viewModel(factory = NotesViewModel.Factory),
+    trailerViewModel: TrailerViewModel = viewModel(factory = TrailerViewModel.Factory)
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -61,6 +68,7 @@ fun CineNestNavHost(
     val matchState by matchViewModel.uiState.collectAsState()
     val syncState by syncViewModel.uiState.collectAsState()
     val notes by notesViewModel.notes.collectAsState()
+    val trailers by trailerViewModel.trailers.collectAsState()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
 
@@ -118,8 +126,11 @@ fun CineNestNavHost(
             ) { entry ->
                 val movieId = entry.arguments?.getInt("movieId") ?: 0
                 val movie = uiState.movies.find { it.id == movieId }
+                LaunchedEffect(movieId) { trailerViewModel.load(movieId) }
+                val trailerUrl = trailers[movieId]
                 MovieDetailsScreen(
                     movie = movie,
+                    onTrailerClick = trailerUrl?.let { url -> { context.openLink(url) } },
                     onFavoriteClick = { movieViewModel.toggleFavorite(movieId) },
                     onWatchedClick = { movieViewModel.toggleWatched(movieId) },
                     onNavigateBack = { navController.goBack(from = entry) },
@@ -223,6 +234,15 @@ fun CineNestNavHost(
                 )
             }
         }
+    }
+}
+
+// Opens the YouTube app, or a browser if YouTube is not installed
+private fun Context.openLink(url: String) {
+    try {
+        startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
+    } catch (e: ActivityNotFoundException) {
+        Toast.makeText(this, "No app can open the trailer", Toast.LENGTH_SHORT).show()
     }
 }
 

@@ -11,6 +11,19 @@ data class MovieListResponse(
 )
 
 @Serializable
+data class VideoListResponse(
+    val results: List<VideoDto> = emptyList()
+)
+
+@Serializable
+data class VideoDto(
+    val key: String,
+    val site: String = "",
+    val type: String = "",
+    val official: Boolean = false
+)
+
+@Serializable
 data class MovieDto(
     val id: Int,
     val title: String,
