@@ -35,6 +35,12 @@ import com.example.cinenest.viewmodel.MovieViewModel
 import com.example.cinenest.viewmodel.SyncViewModel
 import androidx.compose.ui.platform.LocalContext
 import com.example.cinenest.data.exportFavorites
+import android.widget.Toast
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.IOException
 
 private val tabRoutes = setOf(Routes.MOVIE_LIST, Routes.MATCH, Routes.FAVORITES)
 
@@ -47,6 +53,7 @@ fun CineNestNavHost(
     syncViewModel: SyncViewModel = viewModel(factory = SyncViewModel.Factory)
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val uiState by movieViewModel.uiState.collectAsState()
     val matchState by matchViewModel.uiState.collectAsState()
     val syncState by syncViewModel.uiState.collectAsState()
@@ -188,7 +195,25 @@ fun CineNestNavHost(
                         movieViewModel.toggleFavorite(movieId)
                     },
                     onExportClick = {
-                        exportFavorites(context, favorites)
+                        scope.launch {
+                            try {
+                                val file = withContext(Dispatchers.IO) {
+                                    exportFavorites(context, favorites)
+                                }
+
+                                Toast.makeText(
+                                    context,
+                                    "Favorites exported to ${file.name}",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            } catch (e: IOException) {
+                                Toast.makeText(
+                                    context,
+                                    "Export failed",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
+                        }
                     }
                 )
             }
