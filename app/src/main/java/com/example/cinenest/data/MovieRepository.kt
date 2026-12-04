@@ -55,23 +55,4 @@ class MovieRepository(
     suspend fun deleteMovie(movieId: Int) {
         movieDao.deleteById(movieId)
     }
-
-    suspend fun addCustomMovie(title: String, description: String, rating: Double, year: Int, genre: String) {
-        val newId = minOf(movieDao.minId() ?: 0, 0) - 1
-        movieDao.insert(
-            MovieEntity(
-                id = newId,
-                title = title,
-                description = description,
-                rating = rating,
-                year = year,
-                genre = genre,
-                posterUrl = null,
-                isFavorite = false,
-                isWatched = false,
-                isCustom = true,
-                position = 0
-            )
-        )
-    }
 }

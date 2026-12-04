@@ -13,16 +13,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -60,7 +56,6 @@ fun MovieListScreen(
     onLoadMore: () -> Unit,
     onMovieClick: (Int) -> Unit,
     onFavoriteClick: (Int) -> Unit,
-    onAddMovieClick: () -> Unit,
     syncState: SyncUiState,
     onSyncNow: () -> Unit,
     onAutoSyncChange: (Boolean) -> Unit,
@@ -93,11 +88,6 @@ fun MovieListScreen(
                 canNavigateBack = false,
                 onNavigateBack = {}
             )
-        },
-        floatingActionButton = {
-            FloatingActionButton(onClick = onAddMovieClick) {
-                Icon(imageVector = Icons.Filled.Add, contentDescription = "Add movie")
-            }
         }
     ) { innerPadding ->
         Column(
@@ -152,7 +142,7 @@ fun MovieListScreen(
                     LazyColumn(
                         state = listState,
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 88.dp),
+                        contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 16.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         if (errorMessage != null) {

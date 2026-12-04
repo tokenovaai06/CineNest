@@ -4,9 +4,9 @@ CineNest is an Android app that helps two people choose a movie for the evening.
 
 ## Screenshots
 
-| Home | Movie details | Add movie |
-|---|---|---|
-| <img src="docs/screenshots/home.png" width="240" alt="Home"> | <img src="docs/screenshots/details.png" width="240" alt="Movie details"> | <img src="docs/screenshots/add.png" width="240" alt="Add movie"> |
+| Home | Movie details |
+|---|---|
+| <img src="docs/screenshots/home.png" width="240" alt="Home"> | <img src="docs/screenshots/details.png" width="240" alt="Movie details"> |
 
 | My list | Movie Match | Match results |
 |---|---|---|
@@ -23,7 +23,7 @@ CineNest is an Android app that helps two people choose a movie for the evening.
 
 | Member | Contribution |
 |---|---|
-| Tolkynov Dastan | TMDB API with Retrofit, Room database, DataStore, background sync with WorkManager, `MovieViewModel`, `MatchViewModel` and `SyncViewModel`, movie list and details screens, movie card, navigation and bottom tabs wiring, unit tests |
+| Tolkynov Dastan | TMDB API with Retrofit, Room database, DataStore, background sync with WorkManager, `MovieViewModel`, `MatchViewModel` and `SyncViewModel`, movie list and details screens, movie card, personal movie notes, navigation and bottom tabs wiring, unit tests |
 | Tokenova Aidana | Movie model, cinema theme, reusable components (top bar, rating badge, favorite button, poster, bottom bar, swipeable card), add movie screen with validation, Movie Match screens and animations, My list screen, favorites export and unit tests |
 
 ## Main Features
@@ -35,9 +35,9 @@ CineNest is an Android app that helps two people choose a movie for the evening.
 - Movie details screen with poster and full description
 - Favorites and watched marks saved on the phone with Room
 - My list tab with favorite movies
-- Add your own movie with input validation, and delete it from the details screen
+- Personal notes: write, edit and delete a note for any movie; all notes are on the Notes tab
 - Movie Match: a pass-the-phone swiping game for two players with a list of matches
-- Bottom navigation: Home, Match, My list
+- Bottom navigation: Home, Match, My list, Notes
 - Background sync with WorkManager: new popular movies are downloaded every 12 hours when there is internet, with a Sync now button, last sync time and an on/off switch
 - Export favorite movies to a text file (favorites.txt) in internal storage.
 - Success and error messages after exporting favorites.
