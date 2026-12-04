@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import com.example.cinenest.BuildConfig
 import com.example.cinenest.data.local.CineNestDatabase
+import com.example.cinenest.data.local.MIGRATION_1_2
 import com.example.cinenest.data.remote.TmdbApi
 import com.example.cinenest.data.sync.SyncScheduler
 import kotlinx.serialization.json.Json
@@ -47,7 +48,9 @@ class AppContainer(context: Context) {
         context,
         CineNestDatabase::class.java,
         "cinenest_database"
-    ).build()
+    ).addMigrations(MIGRATION_1_2).build()
+
+    val noteRepository = NoteRepository(database.noteDao())
 
     val movieRepository = MovieRepository(
         api = tmdbApi,
