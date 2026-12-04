@@ -16,13 +16,15 @@ import com.example.cinenest.model.Movie
 import com.example.cinenest.ui.components.CineNestTopBar
 import com.example.cinenest.ui.components.MovieCard
 import com.example.cinenest.ui.theme.CineNestTheme
+import androidx.compose.material3.Button
 
 @Composable
 fun FavoritesScreen(
     movies: List<Movie>,
     onMovieClick: (Int) -> Unit,
     onFavoriteClick: (Int) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onExportClick: () -> Unit = {}
 ) {
     Scaffold(
         modifier = modifier,
@@ -57,6 +59,14 @@ fun FavoritesScreen(
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                item {
+                    Button(
+                        onClick = onExportClick,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Export list")
+                    }
+                }
                 items(
                     items = movies,
                     key = { it.id }
