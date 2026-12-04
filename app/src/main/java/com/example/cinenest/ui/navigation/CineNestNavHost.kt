@@ -33,6 +33,8 @@ import com.example.cinenest.viewmodel.MatchPhase
 import com.example.cinenest.viewmodel.MatchViewModel
 import com.example.cinenest.viewmodel.MovieViewModel
 import com.example.cinenest.viewmodel.SyncViewModel
+import androidx.compose.ui.platform.LocalContext
+import com.example.cinenest.data.exportFavorites
 
 private val tabRoutes = setOf(Routes.MOVIE_LIST, Routes.MATCH, Routes.FAVORITES)
 
@@ -44,6 +46,7 @@ fun CineNestNavHost(
     matchViewModel: MatchViewModel = viewModel(),
     syncViewModel: SyncViewModel = viewModel(factory = SyncViewModel.Factory)
 ) {
+    val context = LocalContext.current
     val uiState by movieViewModel.uiState.collectAsState()
     val matchState by matchViewModel.uiState.collectAsState()
     val syncState by syncViewModel.uiState.collectAsState()
@@ -174,12 +177,19 @@ fun CineNestNavHost(
             }
 
             composable(route = Routes.FAVORITES) {
+                val favorites = uiState.movies.filter { it.isFavorite }
+
                 FavoritesScreen(
-                    movies = uiState.movies.filter { it.isFavorite },
+                    movies = favorites,
                     onMovieClick = { movieId ->
                         navController.navigate(Routes.movieDetails(movieId))
                     },
-                    onFavoriteClick = { movieId -> movieViewModel.toggleFavorite(movieId) }
+                    onFavoriteClick = { movieId ->
+                        movieViewModel.toggleFavorite(movieId)
+                    },
+                    onExportClick = {
+                        exportFavorites(context, favorites)
+                    }
                 )
             }
         }
