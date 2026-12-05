@@ -36,6 +36,8 @@ import com.example.cinenest.viewmodel.MovieViewModel
 import com.example.cinenest.viewmodel.NotesViewModel
 import com.example.cinenest.viewmodel.SyncViewModel
 import com.example.cinenest.viewmodel.TrailerViewModel
+import com.example.cinenest.viewmodel.ShakeViewModel
+import com.example.cinenest.ui.screens.ShakeScreen
 import androidx.compose.runtime.LaunchedEffect
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -60,7 +62,8 @@ fun CineNestNavHost(
     matchViewModel: MatchViewModel = viewModel(),
     syncViewModel: SyncViewModel = viewModel(factory = SyncViewModel.Factory),
     notesViewModel: NotesViewModel = viewModel(factory = NotesViewModel.Factory),
-    trailerViewModel: TrailerViewModel = viewModel(factory = TrailerViewModel.Factory)
+    trailerViewModel: TrailerViewModel = viewModel(factory = TrailerViewModel.Factory),
+    shakeViewModel: ShakeViewModel = viewModel()
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -69,6 +72,7 @@ fun CineNestNavHost(
     val syncState by syncViewModel.uiState.collectAsState()
     val notes by notesViewModel.notes.collectAsState()
     val trailers by trailerViewModel.trailers.collectAsState()
+    val shakeState by shakeViewModel.uiState.collectAsState()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
 
@@ -116,7 +120,8 @@ fun CineNestNavHost(
                     onFavoriteClick = { movieId -> movieViewModel.toggleFavorite(movieId) },
                     syncState = syncState,
                     onSyncNow = { syncViewModel.syncNow() },
-                    onAutoSyncChange = { enabled -> syncViewModel.setAutoSync(enabled) }
+                    onAutoSyncChange = { enabled -> syncViewModel.setAutoSync(enabled) },
+                    onShakeClick = { navController.navigate(Routes.SHAKE) }
                 )
             }
 
@@ -186,6 +191,19 @@ fun CineNestNavHost(
                         modifier = matchModifier
                     )
                 }
+            }
+
+            composable(route = Routes.SHAKE) { entry ->
+                ShakeScreen(
+                    movie = shakeState.movie,
+                    isSpinning = shakeState.isSpinning,
+                    // uiState.movies are the popular movies shown on Home
+                    onSpin = { shakeViewModel.spin(uiState.movies) },
+                    onMovieClick = { movieId ->
+                        navController.navigate(Routes.movieDetails(movieId))
+                    },
+                    onNavigateBack = { navController.goBack(from = entry) }
+                )
             }
 
             composable(route = Routes.NOTES) {

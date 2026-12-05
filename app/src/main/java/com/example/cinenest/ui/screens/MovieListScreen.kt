@@ -18,6 +18,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -59,6 +60,7 @@ fun MovieListScreen(
     syncState: SyncUiState,
     onSyncNow: () -> Unit,
     onAutoSyncChange: (Boolean) -> Unit,
+    onShakeClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val listState = rememberLazyListState()
@@ -109,6 +111,14 @@ fun MovieListScreen(
             onAutoSyncChange = onAutoSyncChange,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
         )
+        FilledTonalButton(
+            onClick = onShakeClick,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
+        ) {
+            Text(text = "Can't decide? Shake to choose")
+        }
         PullToRefreshBox(
             isRefreshing = isLoading && movies.isNotEmpty(),
             onRefresh = onRefresh,

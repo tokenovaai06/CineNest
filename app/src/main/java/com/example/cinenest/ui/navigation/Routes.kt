@@ -6,6 +6,7 @@ object Routes {
     const val MATCH = "match"
     const val FAVORITES = "favorites"
     const val NOTES = "notes"
+    const val SHAKE = "shake"
 
     fun movieDetails(movieId: Int): String = "movie_details/$movieId"
 }
