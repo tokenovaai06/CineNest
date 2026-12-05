@@ -37,6 +37,7 @@ import com.example.cinenest.viewmodel.NotesViewModel
 import com.example.cinenest.viewmodel.SyncViewModel
 import com.example.cinenest.viewmodel.TrailerViewModel
 import com.example.cinenest.viewmodel.ShakeViewModel
+import com.example.cinenest.viewmodel.RescueViewModel
 import com.example.cinenest.ui.screens.ShakeScreen
 import androidx.compose.runtime.LaunchedEffect
 import android.content.ActivityNotFoundException
@@ -63,7 +64,8 @@ fun CineNestNavHost(
     syncViewModel: SyncViewModel = viewModel(factory = SyncViewModel.Factory),
     notesViewModel: NotesViewModel = viewModel(factory = NotesViewModel.Factory),
     trailerViewModel: TrailerViewModel = viewModel(factory = TrailerViewModel.Factory),
-    shakeViewModel: ShakeViewModel = viewModel()
+    shakeViewModel: ShakeViewModel = viewModel(),
+    rescueViewModel: RescueViewModel = viewModel(factory = RescueViewModel.Factory)
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -73,6 +75,15 @@ fun CineNestNavHost(
     val notes by notesViewModel.notes.collectAsState()
     val trailers by trailerViewModel.trailers.collectAsState()
     val shakeState by shakeViewModel.uiState.collectAsState()
+    val rescueState by rescueViewModel.uiState.collectAsState()
+
+    // The rescue round starts as soon as its movies are downloaded
+    LaunchedEffect(rescueState.movies) {
+        if (rescueState.movies.isNotEmpty()) {
+            matchViewModel.startRescue(rescueState.movies)
+            rescueViewModel.reset()
+        }
+    }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
 
@@ -187,8 +198,20 @@ fun CineNestNavHost(
                         onMovieClick = { movieId ->
                             navController.navigate(Routes.movieDetails(movieId))
                         },
-                        onPlayAgain = { matchViewModel.playAgain() },
-                        modifier = matchModifier
+                        onPlayAgain = {
+                            rescueViewModel.reset()
+                            matchViewModel.playAgain()
+                        },
+                        modifier = matchModifier,
+                        isRescueWin = matchState.isRescueRound,
+                        // Only one rescue round per game
+                        onRescueClick = if (matchState.isRescueRound) {
+                            null
+                        } else {
+                            { rescueViewModel.findMovies(matchState) }
+                        },
+                        isRescueLoading = rescueState.isLoading,
+                        rescueError = rescueState.errorMessage
                     )
                 }
             }

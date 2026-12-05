@@ -23,7 +23,11 @@ fun MatchResultsScreen(
     matches: List<Movie>,
     onMovieClick: (Int) -> Unit,
     onPlayAgain: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isRescueWin: Boolean = false,
+    onRescueClick: (() -> Unit)? = null,
+    isRescueLoading: Boolean = false,
+    rescueError: String? = null
 ) {
     var visible by remember {
         mutableStateOf(false)
@@ -52,7 +56,7 @@ fun MatchResultsScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             Text(
-                text = "It's a match!",
+                text = if (isRescueWin) "We have a winner!" else "It's a match!",
                 style = MaterialTheme.typography.headlineLarge,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.scale(titleScale)
@@ -136,6 +140,33 @@ fun MatchResultsScreen(
         }
 
         Spacer(modifier = Modifier.height(16.dp))
+
+        // Offered only after a game without matches
+        if (matches.isEmpty() && onRescueClick != null) {
+            if (rescueError != null) {
+                Text(
+                    text = rescueError,
+                    color = MaterialTheme.colorScheme.error,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+
+            FilledTonalButton(
+                onClick = onRescueClick,
+                enabled = !isRescueLoading,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp)
+            ) {
+                Text(
+                    text = if (isRescueLoading) "Looking for movies..." else "Rescue round: 5 similar movies",
+                    style = MaterialTheme.typography.titleMedium
+                )
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+        }
 
         Button(
             onClick = onPlayAgain,
