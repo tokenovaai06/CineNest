@@ -14,7 +14,8 @@ data class MatchUiState(
     val deck: List<Movie> = emptyList(),
     val currentIndex: Int = 0,
     val playerOneLikes: Set<Int> = emptySet(),
-    val playerTwoLikes: Set<Int> = emptySet()
+    val playerTwoLikes: Set<Int> = emptySet(),
+    val isRescueRound: Boolean = false
 ) {
     val currentMovie: Movie?
         get() = deck.getOrNull(currentIndex)
@@ -39,6 +40,16 @@ class MatchViewModel : ViewModel() {
         )
     }
 
+    // Short second chance: the first movie that both players like wins
+    fun startRescue(movies: List<Movie>) {
+        if (movies.isEmpty()) return
+        _uiState.value = MatchUiState(
+            phase = MatchPhase.PLAYER_ONE,
+            deck = movies,
+            isRescueRound = true
+        )
+    }
+
     fun like() = answer(liked = true)
 
     fun skip() = answer(liked = false)
@@ -54,8 +65,11 @@ class MatchViewModel : ViewModel() {
             val playerTwoLikes = if (isPlayerTwo && liked) state.playerTwoLikes + movie.id else state.playerTwoLikes
             val nextIndex = state.currentIndex + 1
             val deckFinished = nextIndex >= state.deck.size
+            val rescueWinner = state.isRescueRound && isPlayerTwo && liked &&
+                movie.id in state.playerOneLikes
 
             val nextPhase = when {
+                rescueWinner -> MatchPhase.RESULTS
                 !deckFinished -> state.phase
                 isPlayerOne -> MatchPhase.HANDOFF
                 else -> MatchPhase.RESULTS
