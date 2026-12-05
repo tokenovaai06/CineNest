@@ -91,6 +91,21 @@ class MatchViewModelTest {
     }
 
     @Test
+    fun rescueRound_endsAtFirstCommonLike() {
+        val viewModel = MatchViewModel()
+        viewModel.startRescue(movies.take(5))
+
+        viewModel.swipeWholeDeck { it.id >= 2 }
+        viewModel.playerReady()
+        viewModel.skip()
+        viewModel.like()
+
+        val state = viewModel.uiState.value
+        assertEquals(MatchPhase.RESULTS, state.phase)
+        assertEquals(listOf(2), state.matches.map { it.id })
+    }
+
+    @Test
     fun playAgain_resetsGame() {
         val viewModel = MatchViewModel()
         viewModel.start(movies, deckSize = movies.size)
