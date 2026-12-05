@@ -4,9 +4,9 @@ CineNest is an Android app that helps two people choose a movie for the evening.
 
 ## Screenshots
 
-| Home | Movie details |
-|---|---|
-| <img src="docs/screenshots/home.png" width="240" alt="Home"> | <img src="docs/screenshots/details.png" width="240" alt="Movie details"> |
+| Home | Movie details | Shake to decide | Notes |
+|---|---|---|---|
+| <img src="docs/screenshots/home.png" width="200" alt="Home"> | <img src="docs/screenshots/details.png" width="200" alt="Movie details"> | <img src="docs/screenshots/shake.png" width="200" alt="Shake to decide"> | <img src="docs/screenshots/notes.png" width="200" alt="Notes"> |
 
 | My list | Movie Match | Match results |
 |---|---|---|
@@ -23,7 +23,7 @@ CineNest is an Android app that helps two people choose a movie for the evening.
 
 | Member | Contribution |
 |---|---|
-| Tolkynov Dastan | TMDB API with Retrofit, Room database, DataStore, background sync with WorkManager, `MovieViewModel`, `MatchViewModel` and `SyncViewModel`, movie list and details screens, movie card, personal movie notes, navigation and bottom tabs wiring, unit tests |
+| Tolkynov Dastan | TMDB API with Retrofit, Room database, DataStore, background sync with WorkManager, `MovieViewModel`, `MatchViewModel` and `SyncViewModel`, movie list and details screens, movie card, personal movie notes, trailers, Shake to decide, Match rescue round, navigation and bottom tabs wiring, unit tests |
 | Tokenova Aidana | Movie model, cinema theme, reusable components (top bar, rating badge, favorite button, poster, bottom bar, swipeable card), add movie screen with validation, Movie Match screens and animations, My list screen, favorites export and unit tests |
 
 ## Main Features
@@ -37,6 +37,9 @@ CineNest is an Android app that helps two people choose a movie for the evening.
 - My list tab with favorite movies
 - Personal notes: write, edit and delete a note for any movie; all notes are on the Notes tab
 - Movie Match: a pass-the-phone swiping game for two players with a list of matches
+- Rescue round: when Match ends without matches, 5 movies of the liked genres are offered and the first common like wins
+- Watch trailer button on the details screen that opens the TMDB trailer on YouTube
+- Shake to decide: shake the phone or tap Spin to pick a random popular movie
 - Bottom navigation: Home, Match, My list, Notes
 - Background sync with WorkManager: new popular movies are downloaded every 12 hours when there is internet, with a Sync now button, last sync time and an on/off switch
 - Export favorite movies to a text file (favorites.txt) in internal storage.
@@ -64,7 +67,10 @@ The project follows MVVM with a repository:
 
 ## Tests
 
-`MatchViewModelTest` checks the Movie Match logic: building the deck, player turns, handoff, matches and reset.
+`MatchViewModelTest` checks the Movie Match logic: building the deck, player turns, handoff, matches, reset and the rescue round.
+`TrailerPickerTest` checks which video is used as the trailer.
+`ShakeLogicTest` checks shake detection and the slowing spin.
+`RescuePickerTest` checks which genres the rescue round searches.
 `SyncRetryTest` checks when a failed background sync is tried again.
 `FavoritesExporterTest` checks movie text formatting and verifies that an empty favorites list returns empty text.
 
