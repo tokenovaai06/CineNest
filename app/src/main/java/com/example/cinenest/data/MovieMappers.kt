@@ -29,6 +29,10 @@ private val tmdbGenres = mapOf(
     37 to "Western"
 )
 
+// Room keeps genre names, the TMDB search needs genre ids
+fun genreIdsFor(names: Set<String>): List<Int> =
+    tmdbGenres.filterValues { it in names }.keys.sorted()
+
 fun MovieDto.toEntity(position: Int, isFavorite: Boolean, isWatched: Boolean): MovieEntity =
     MovieEntity(
         id = id,

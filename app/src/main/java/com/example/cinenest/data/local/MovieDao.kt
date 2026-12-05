@@ -1,6 +1,8 @@
 package com.example.cinenest.data.local
 
 import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
@@ -13,6 +15,10 @@ interface MovieDao {
 
     @Query("SELECT * FROM movies")
     suspend fun getAll(): List<MovieEntity>
+
+    // Adds only new movies, saved ones keep their favorite and watched marks
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertIfMissing(movies: List<MovieEntity>)
 
     @Upsert
     suspend fun upsertAll(movies: List<MovieEntity>)

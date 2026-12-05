@@ -10,6 +10,9 @@ import kotlinx.coroutines.flow.map
 // TMDB always returns 20 movies per page
 private const val PAGE_SIZE = 20
 
+// Puts movies found by the rescue round after the popular pages
+private const val RESCUE_POSITION = 100_000
+
 class MovieRepository(
     private val api: TmdbApi,
     private val movieDao: MovieDao
@@ -41,6 +44,31 @@ class MovieRepository(
         }
         movieDao.upsertAll(entities)
         return response.page < response.totalPages
+    }
+
+    // Up to 5 new movies of the given genres. Movies already swiped or watched are left out.
+    suspend fun findRescueMovies(genres: Set<String>, excludeIds: Set<Int>): List<Movie> {
+        val genreIds = genreIdsFor(genres)
+        val response = if (genreIds.isEmpty()) {
+            api.getTopRatedMovies()
+        } else {
+            api.discoverMovies(genres = genreIds.joinToString("|"))
+        }
+        val saved = movieDao.getAll().associateBy { it.id }
+        val entities = response.results
+            .filter { it.id !in excludeIds && saved[it.id]?.isWatched != true }
+            .shuffled()
+            .take(RESCUE_DECK_SIZE)
+            .mapIndexed { index, dto ->
+                saved[dto.id] ?: dto.toEntity(
+                    position = RESCUE_POSITION + index,
+                    isFavorite = false,
+                    isWatched = false
+                )
+            }
+        // Saved in Room, so the details screen can open them
+        movieDao.insertIfMissing(entities)
+        return entities.map { it.toMovie() }
     }
 
     // Null means TMDB has no YouTube trailer for this movie
